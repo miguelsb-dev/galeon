@@ -1,0 +1,40 @@
+import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+
+const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
+const anon = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
+
+export const supabaseConfigured = Boolean(url && anon)
+
+export const supabase: SupabaseClient | null = supabaseConfigured
+  ? createClient(url!, anon!, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: false
+      }
+    })
+  : null
+
+export type Profile = {
+  id: string
+  handle: string
+  display_name: string
+  avatar_url: string | null
+  bio: string
+}
+
+export type Friendship = {
+  id: string
+  requester_id: string
+  addressee_id: string
+  status: 'pending' | 'accepted' | 'blocked'
+  created_at: string
+}
+
+export type ChatMessage = {
+  id: string
+  sender_id: string
+  recipient_id: string
+  body: string
+  created_at: string
+}
