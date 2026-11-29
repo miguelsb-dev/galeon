@@ -1,15 +1,20 @@
+import { useState } from 'react'
 import { formatPlaytime, mediaUrl } from '../lib/media'
 import {
   launchSelected,
   openModal,
+  removeGame,
   stopSelected,
   toggleFavorite,
+  uninstallGame,
   useLibraryStore
 } from '../store/library'
+import { ConfirmDialog } from './ConfirmDialog'
 import { IconPlay, IconStar } from './Icons'
 
 export function HeroBanner() {
   const { data, ui } = useLibraryStore()
+  const [confirmOpen, setConfirmOpen] = useState(false)
   const libraryGames = data.games.filter((g) => !g.wishlist && Boolean(g.executablePath))
   const selected = libraryGames.find((g) => g.id === ui.selectedId)
   const fallback = [...libraryGames].sort((a, b) =>
@@ -87,9 +92,30 @@ export function HeroBanner() {
             <button className="btn btn-secondary" onClick={() => openModal('edit', game.id)}>
               Editar
             </button>
+            <button className="btn btn-ghost" onClick={() => setConfirmOpen(true)}>
+              Quitar
+            </button>
           </div>
         </div>
       </div>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        title="Quitar o desinstalar"
+        message={`"${game.title}" — puedes solo sacarlo de Galeón (los archivos se quedan) o borrar su carpeta del PC.`}
+        cancelLabel="Cancelar"
+        altLabel="Solo biblioteca"
+        confirmLabel="Desinstalar del PC"
+        onCancel={() => setConfirmOpen(false)}
+        onAlt={() => {
+          setConfirmOpen(false)
+          void removeGame(game.id)
+        }}
+        onConfirm={() => {
+          setConfirmOpen(false)
+          void uninstallGame(game.id)
+        }}
+      />
     </section>
   )
 }

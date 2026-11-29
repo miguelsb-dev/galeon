@@ -57,34 +57,37 @@
     "win": {
       "target": [
         {
-          "target": "portable",
+          "target": "nsis",
           "arch": [
             "x64"
           ]
         },
         {
-          "target": "dir",
+          "target": "portable",
           "arch": [
             "x64"
           ]
         }
       ],
       "icon": "resources/icon.ico",
-      "artifactName": "Galeon-${version}-${arch}.${ext}",
+      "artifactName": "Galeon-Setup-${version}.${ext}",
       "signAndEditExecutable": false
     },
     "electronDist": "node_modules/electron/dist",
     "afterPack": "./scripts/afterPack.cjs",
     "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
+      "oneClick": true,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": false,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "Galeón",
       "installerIcon": "resources/icon.ico",
       "uninstallerIcon": "resources/icon.ico",
       "installerHeaderIcon": "resources/icon.ico",
-      "deleteAppDataOnUninstall": false
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "Galeon-Setup-${version}.${ext}",
+      "runAfterFinish": true
     },
     "portable": {
       "artifactName": "Galeon-Portable-${version}.${ext}"

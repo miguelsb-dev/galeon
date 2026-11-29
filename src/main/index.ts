@@ -5,6 +5,7 @@ import type { LibraryData } from '../shared/types'
 import { importMediaFile, loadLibrary, saveLibrary } from './store'
 import { getRunningGameIds, launchGame, stopGame } from './launcher'
 import { scanFolderForGames } from './scan'
+import { uninstallGameFiles } from './uninstall'
 
 const isDev = !app.isPackaged
 
@@ -167,6 +168,7 @@ function registerIpc(): void {
   ipcMain.handle('game:launch', (_e, gameId: string) => launchGame(gameId))
   ipcMain.handle('game:stop', (_e, gameId: string) => stopGame(gameId))
   ipcMain.handle('game:running', () => getRunningGameIds())
+  ipcMain.handle('game:uninstall', (_e, gameId: string) => uninstallGameFiles(gameId))
   ipcMain.handle('scan:folder', (_e, folder: string) => scanFolderForGames(folder, loadLibrary()))
 
   ipcMain.handle('shell:openPath', async (_e, target: string) => {

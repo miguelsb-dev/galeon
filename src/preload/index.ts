@@ -15,6 +15,7 @@ const api: GaleonApi = {
   scanFolder: (folder) => ipcRenderer.invoke('scan:folder', folder),
   openPath: (target) => ipcRenderer.invoke('shell:openPath', target),
   showInFolder: (target) => ipcRenderer.invoke('shell:showInFolder', target),
+  uninstallGame: (gameId) => ipcRenderer.invoke('game:uninstall', gameId),
   minimize: () => ipcRenderer.invoke('window:minimize'),
   maximize: () => ipcRenderer.invoke('window:maximize'),
   close: () => ipcRenderer.invoke('window:close'),

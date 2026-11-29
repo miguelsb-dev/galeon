@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { formatPlaytime, formatRelativeDate, mediaUrl } from '../lib/media'
 import {
   launchSelected,
@@ -6,12 +7,16 @@ import {
   removeGame,
   stopSelected,
   toggleFavorite,
+  uninstallGame,
   useLibraryStore
 } from '../store/library'
+import { ConfirmDialog } from './ConfirmDialog'
 import { IconPlay, IconStar } from './Icons'
 
 export function DetailPane() {
   const { data, ui } = useLibraryStore()
+  const [confirmRemove, setConfirmRemove] = useState(false)
+  const [confirmUninstall, setConfirmUninstall] = useState(false)
   const game = data.games.find((g) => g.id === ui.selectedId)
 
   if (!game) {
@@ -73,14 +78,14 @@ export function DetailPane() {
               Editar
             </button>
           )}
-          <button
-            className="btn btn-ghost"
-            onClick={() => {
-              if (confirm(`¿Quitar "${game.title}" de Galeón?`)) removeGame(game.id)
-            }}
-          >
-            Eliminar
+          <button className="btn btn-ghost" onClick={() => setConfirmRemove(true)}>
+            Quitar
           </button>
+          {!isWish && (
+            <button className="btn btn-danger" onClick={() => setConfirmUninstall(true)}>
+              Desinstalar
+            </button>
+          )}
         </div>
 
         {!isWish && (
@@ -139,6 +144,29 @@ export function DetailPane() {
           </div>
         )}
       </div>
+
+      <ConfirmDialog
+        open={confirmRemove}
+        title="Quitar de Galeón"
+        message={`¿Quitar "${game.title}" de la biblioteca? Los archivos del PC no se tocan.`}
+        confirmLabel="Quitar"
+        onCancel={() => setConfirmRemove(false)}
+        onConfirm={() => {
+          setConfirmRemove(false)
+          void removeGame(game.id)
+        }}
+      />
+      <ConfirmDialog
+        open={confirmUninstall}
+        title="Desinstalar del PC"
+        message={`Se borrará la carpeta de "${game.title}" del disco y se quitará de Galeón. No se puede deshacer.`}
+        confirmLabel="Desinstalar"
+        onCancel={() => setConfirmUninstall(false)}
+        onConfirm={() => {
+          setConfirmUninstall(false)
+          void uninstallGame(game.id)
+        }}
+      />
     </aside>
   )
 }

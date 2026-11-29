@@ -268,7 +268,7 @@ export async function updateGame(id: string, patch: Partial<Game>): Promise<void
   await persist({ ...store.data, games })
 }
 
-export async function removeGame(id: string): Promise<void> {
+async function detachGame(id: string): Promise<void> {
   const games = store.data.games.filter((g) => g.id !== id)
   const collections = store.data.collections.map((c) => ({
     ...c,
@@ -276,7 +276,31 @@ export async function removeGame(id: string): Promise<void> {
   }))
   await persist({ ...store.data, games, collections })
   if (store.ui.selectedId === id) setUi({ selectedId: null })
-  showToast('Juego eliminado de la biblioteca')
+}
+
+export async function removeGame(id: string): Promise<void> {
+  await detachGame(id)
+  showToast('Quitado de Galeón')
+}
+
+/** Borra la carpeta del juego en disco y lo saca de la biblioteca. */
+export async function uninstallGame(id: string): Promise<void> {
+  const game = store.data.games.find((g) => g.id === id)
+  if (!game?.executablePath) {
+    showToast('No hay carpeta que desinstalar')
+    return
+  }
+  if (store.ui.runningIds.includes(id)) {
+    showToast('Cierra el juego antes de desinstalar')
+    return
+  }
+  const res = await window.galeon.uninstallGame(id)
+  if (!res.ok) {
+    showToast(res.error || 'No se pudo desinstalar')
+    return
+  }
+  await detachGame(id)
+  showToast('Desinstalado del PC y quitado de Galeón')
 }
 
 export async function toggleFavorite(id: string): Promise<void> {

@@ -10,6 +10,7 @@ import {
   sendMessage,
   useSocialStore
 } from '../store/social'
+import { ConfirmDialog } from './ConfirmDialog'
 
 function FriendAvatar({
   name,
@@ -42,6 +43,11 @@ export function RightRail() {
   const [chatText, setChatText] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
+  const [pendingRemove, setPendingRemove] = useState<{
+    friendshipId: string
+    peerId: string
+    handle: string
+  } | null>(null)
 
   const profile = data.profile || { displayName: 'Capitán', handle: 'capitan', bio: '' }
   const avatar = mediaUrl(profile.avatarPath)
@@ -158,18 +164,6 @@ export function RightRail() {
                 <strong>@{chatPeer.handle}</strong>
                 <span>{chatPeer.lastSeenLabel}</span>
               </div>
-              <button
-                type="button"
-                className="btn btn-ghost friend-remove"
-                title="Eliminar amigo"
-                onClick={() => {
-                  if (confirm(`¿Eliminar a @${chatPeer.handle} de amigos?`)) {
-                    void removeFriend(chatPeer.friendshipId, chatPeer.id)
-                  }
-                }}
-              >
-                ✕
-              </button>
             </div>
             <div className="chat-log rail-chat-log">
               {social.messages.map((m) => (
@@ -253,9 +247,11 @@ export function RightRail() {
                       title="Eliminar amigo"
                       onClick={(e) => {
                         e.stopPropagation()
-                        if (confirm(`¿Eliminar a @${f.handle} de amigos?`)) {
-                          void removeFriend(f.friendshipId, f.id)
-                        }
+                        setPendingRemove({
+                          friendshipId: f.friendshipId,
+                          peerId: f.id,
+                          handle: f.handle
+                        })
                       }}
                     >
                       ✕
@@ -297,6 +293,20 @@ export function RightRail() {
           )}
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(pendingRemove)}
+        title="Eliminar amigo"
+        message={pendingRemove ? `¿Eliminar a @${pendingRemove.handle} de amigos?` : ''}
+        confirmLabel="Eliminar"
+        onCancel={() => setPendingRemove(null)}
+        onConfirm={() => {
+          if (!pendingRemove) return
+          const { friendshipId, peerId } = pendingRemove
+          setPendingRemove(null)
+          void removeFriend(friendshipId, peerId)
+        }}
+      />
     </aside>
   )
 }

@@ -172,6 +172,7 @@ export interface GaleonApi {
   scanFolder: (folder: string) => Promise<ScanResult[]>
   openPath: (target: string) => Promise<void>
   showInFolder: (target: string) => Promise<void>
+  uninstallGame: (gameId: string) => Promise<{ ok: boolean; error?: string; deletedPath?: string }>
   minimize: () => Promise<void>
   maximize: () => Promise<boolean>
   close: () => Promise<void>
